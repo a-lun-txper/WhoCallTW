@@ -1,0 +1,135 @@
+@model ResultViewModel
+@{
+    ViewData["Title"] = Model.PhoneNumber.DisplayPhone + " 查詢結果";
+    var p = Model.PhoneNumber;
+    var total = p.ReportCount;
+}
+
+<div class="container py-4">
+    <!-- 麵包屑 -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">首頁</a></li>
+            <li class="breadcrumb-item active">@p.DisplayPhone</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- 左欄：查詢結果 -->
+        <div class="col-lg-7">
+            <div class="card p-4">
+                <!-- 號碼 + 風險標籤 -->
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                    <span class="phone-display">@p.DisplayPhone</span>
+                    <span class="risk-badge @p.RiskBadgeClass" style="font-size:1rem;padding:.45rem 1.1rem;">
+                        <i class="bi @p.RiskIcon"></i> @p.RiskLabel
+                    </span>
+                </div>
+
+                @if (Model.IsNew)
+                {
+                    <div class="alert alert-secondary mb-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        此號碼尚未有人回報，如果您收到此號碼的來電，歡迎協助回報！
+                    </div>
+                }
+
+                <!-- 統計 -->
+                @if (!Model.IsNew)
+                {
+                    <div class="row g-2 mb-3">
+                        <div class="col-4 col-sm-2">
+                            <div class="stat-box stat-total">
+                                <div class="num">@total</div>
+                                <div class="lbl">總回報</div>
+                            </div>
+                        </div>
+                        <div class="col-4 col-sm-2">
+                            <div class="stat-box stat-scam">
+                                <div class="num">@p.ScamCount</div>
+                                <div class="lbl">詐騙</div>
+                            </div>
+                        </div>
+                        <div class="col-4 col-sm-2">
+                            <div class="stat-box stat-harass">
+                                <div class="num">@p.HarassCount</div>
+                                <div class="lbl">騷擾</div>
+                            </div>
+                        </div>
+                        <div class="col-4 col-sm-2">
+                            <div class="stat-box stat-marketing">
+                                <div class="num">@p.MarketingCount</div>
+                                <div class="lbl">行銷</div>
+                            </div>
+                        </div>
+                        <div class="col-4 col-sm-2">
+                            <div class="stat-box stat-safe">
+                                <div class="num">@p.SafeCount</div>
+                                <div class="lbl">安全</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (p.LastReportedAt.HasValue)
+                    {
+                        <p class="text-muted small mb-3">
+                            <i class="bi bi-clock me-1"></i>
+                            首次回報：@p.FirstReportedAt?.ToString("yyyy/MM/dd")
+                            &nbsp;／&nbsp;
+                            最新回報：@p.LastReportedAt?.ToString("yyyy/MM/dd HH:mm")
+                        </p>
+                    }
+                }
+
+                <!-- 操作按鈕 -->
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <a href="/Phone/Report?phone=@p.Phone" class="btn-report">
+                        <i class="bi bi-flag-fill"></i>我要回報此號碼
+                    </a>
+                    <a href="/" class="btn-search-again">
+                        <i class="bi bi-search"></i>查詢其他號碼
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右欄：最近回報 -->
+        <div class="col-lg-5">
+            <div class="card p-4">
+                <h5 class="section-title">最近回報記錄</h5>
+
+                @if (Model.RecentReports.Count == 0)
+                {
+                    <div class="text-center text-muted py-3">
+                        <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                        尚無回報記錄
+                    </div>
+                }
+                else
+                {
+                    @foreach (var r in Model.RecentReports)
+                    {
+                        <div class="report-item @r.ReportType mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="risk-badge @r.TypeBadgeClass" style="font-size:.78rem;padding:.15rem .6rem;">
+                                    @r.TypeLabel
+                                </span>
+                                <span class="text-muted" style="font-size:.78rem;">
+                                    @r.CreatedAt.ToString("yyyy/MM/dd HH:mm")
+                                </span>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(r.Description))
+                            {
+                                <p class="mb-0 small text-secondary">@r.Description</p>
+                            }
+                            else
+                            {
+                                <p class="mb-0 small text-muted fst-italic">（未留說明）</p>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

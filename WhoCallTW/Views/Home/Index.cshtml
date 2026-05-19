@@ -1,0 +1,103 @@
+@{
+    ViewData["Title"] = "首頁";
+    var stats = ViewBag.Stats as SiteStats ?? new SiteStats();
+    var topScam = ViewBag.TopScam as List<PhoneNumber> ?? new List<PhoneNumber>();
+}
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <h1><i class="bi bi-telephone-x-fill me-2"></i>台灣電話查詢</h1>
+        <p>輸入電話號碼，立即查詢是否為詐騙、行銷或騷擾電話</p>
+
+        <form action="/Home/Search" method="post" class="search-form">
+            @Html.AntiForgeryToken()
+            <div class="d-flex">
+                <input type="tel" name="phone" class="search-input"
+                       placeholder="例如：0912-345-678 或 +886912345678"
+                       autocomplete="tel" required />
+                <button type="submit" class="search-btn">
+                    <i class="bi bi-search me-1"></i>查詢
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Stats bar -->
+<div class="stats-bar">
+    <div class="container d-flex flex-wrap justify-content-center gap-4">
+        <span><i class="bi bi-telephone-fill me-1"></i>已收錄 <strong>@stats.TotalPhones.ToString("N0")</strong> 支號碼</span>
+        <span><i class="bi bi-flag-fill me-1"></i>共 <strong>@stats.TotalReports.ToString("N0")</strong> 筆回報</span>
+        <span><i class="bi bi-exclamation-octagon-fill text-danger me-1"></i>詐騙確認 <strong class="text-danger">@stats.ScamCount.ToString("N0")</strong> 筆</span>
+    </div>
+</div>
+
+<!-- Content -->
+<div class="container mt-4 pb-4">
+    <div class="row g-4">
+        <!-- 使用說明 -->
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <h5 class="section-title">如何使用</h5>
+                <ol class="ps-3" style="line-height:2;">
+                    <li>在上方輸入電話號碼</li>
+                    <li>查看其他人的回報記錄</li>
+                    <li>如有需要，也可回報該號碼</li>
+                    <li>幫助更多人避免詐騙！</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 回報類型說明 -->
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <h5 class="section-title">回報類型</h5>
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="risk-badge badge-scam"><i class="bi bi-exclamation-octagon-fill"></i>詐騙</span>
+                        <span class="text-muted small">假冒政府、銀行、詐財</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="risk-badge badge-harass"><i class="bi bi-exclamation-triangle-fill"></i>騷擾</span>
+                        <span class="text-muted small">惡意騷擾、重複來電</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="risk-badge badge-marketing"><i class="bi bi-megaphone-fill"></i>行銷</span>
+                        <span class="text-muted small">廣告推銷、問卷調查</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="risk-badge badge-safe"><i class="bi bi-check-circle-fill"></i>安全</span>
+                        <span class="text-muted small">已確認為正常號碼</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 近期熱門通報 -->
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <h5 class="section-title">近期熱門通報</h5>
+                @if (topScam.Count == 0)
+                {
+                    <p class="text-muted small">目前尚無資料，成為第一位回報的人！</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var p in topScam)
+                        {
+                            <a href="/Phone/Result?phone=@p.Phone" class="d-flex justify-content-between align-items-center text-decoration-none">
+                                <span class="fw-bold text-dark">@p.DisplayPhone</span>
+                                <span class="risk-badge @p.RiskBadgeClass" style="font-size:.8rem;padding:.2rem .6rem;">
+                                    @p.RiskLabel
+                                </span>
+                            </a>
+                        }
+                    </div>
+                    <a href="/Phone/TopReported" class="small mt-3 d-block text-end text-primary">查看更多 →</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

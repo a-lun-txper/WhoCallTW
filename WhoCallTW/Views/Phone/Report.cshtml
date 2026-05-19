@@ -1,0 +1,87 @@
+@model ReportViewModel
+@{
+    ViewData["Title"] = "回報電話號碼";
+    var displayPhone = Model.Phone.Length == 10 && Model.Phone.StartsWith("09")
+        ? $"{Model.Phone[..4]}-{Model.Phone[4..7]}-{Model.Phone[7..]}"
+        : Model.Phone;
+}
+
+<div class="container py-4" style="max-width:560px;">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">首頁</a></li>
+            <li class="breadcrumb-item"><a href="/Phone/Result?phone=@Model.Phone">@displayPhone</a></li>
+            <li class="breadcrumb-item active">回報</li>
+        </ol>
+    </nav>
+
+    <div class="card p-4">
+        <h4 class="mb-1 fw-bold">回報電話號碼</h4>
+        <p class="text-muted mb-4">
+            您正在回報：<strong class="text-dark">@displayPhone</strong>
+        </p>
+
+        <form asp-action="Report" asp-controller="Phone" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Phone" />
+
+            <!-- 回報類型 -->
+            <div class="mb-4">
+                <label class="form-label fw-semibold mb-2">這支電話的類型 <span class="text-danger">*</span></label>
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var (value, icon, label, sub, cls) in new[] {
+                        ("scam",      "bi-exclamation-octagon-fill", "詐騙電話", "假冒官方、詐騙錢財", "badge-scam"),
+                        ("harass",    "bi-exclamation-triangle-fill","騷擾電話", "惡意騷擾、一直來電", "badge-harass"),
+                        ("marketing", "bi-megaphone-fill",           "行銷電話", "廣告推銷、問卷調查", "badge-marketing"),
+                        ("safe",      "bi-check-circle-fill",        "安全號碼", "確認為正常、無害號碼", "badge-safe"),
+                    })
+                    {
+                        <label class="d-flex align-items-center gap-3" style="cursor:pointer;">
+                            <input type="radio" asp-for="ReportType" value="@value" class="visually-hidden" required />
+                            <div class="type-card flex-grow-1 d-flex align-items-center gap-3">
+                                <span class="risk-badge @cls fs-6"><i class="bi @icon"></i></span>
+                                <div>
+                                    <div class="fw-semibold">@label</div>
+                                    <div class="text-muted small">@sub</div>
+                                </div>
+                            </div>
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="ReportType" class="text-danger small"></span>
+            </div>
+
+            <!-- 說明 -->
+            <div class="mb-4">
+                <label asp-for="Description" class="form-label fw-semibold">補充說明（選填）</label>
+                <textarea asp-for="Description" class="form-control" rows="3"
+                          placeholder="例如：自稱是中華電信客服，要求提供個資…"
+                          maxlength="500"></textarea>
+                <div class="form-text">最多 500 字，請勿填入個人資料。</div>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <!-- 注意事項 -->
+            <div class="alert alert-light border mb-4 small text-muted">
+                <i class="bi bi-shield-check me-1"></i>
+                本系統不記錄個人身分，IP 位址以單向雜湊保存，每個 IP 每支號碼每日限回報一次。
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn-report flex-grow-1 justify-content-center">
+                    <i class="bi bi-flag-fill"></i>確認回報
+                </button>
+                <a href="/Phone/Result?phone=@Model.Phone" class="btn btn-light">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 讓整個 type-card 都可點擊
+    document.querySelectorAll('.type-card').forEach(card => {
+        card.addEventListener('click', () => {
+            card.closest('label').querySelector('input[type=radio]').checked = true;
+        });
+    });
+</script>

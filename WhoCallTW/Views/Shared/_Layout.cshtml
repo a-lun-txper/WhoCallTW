@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " — " : "")台灣電話查詢</title>
+    <meta name="description" content="查詢台灣電話號碼是否為詐騙、行銷或騷擾電話，免費、無廣告、由社群共同維護。" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg site-nav">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-telephone-x-fill text-danger me-2"></i>台灣電話查詢
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto gap-1">
+                <li class="nav-item">
+                    <a class="nav-link" href="/"><i class="bi bi-search me-1"></i>查詢</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/Phone/TopReported"><i class="bi bi-list-ol me-1"></i>熱門通報</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/Admin/Import"><i class="bi bi-database-add me-1"></i>匯入資料</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main>
+    @if (TempData["Success"] != null)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    }
+
+    @RenderBody()
+</main>
+
+<footer class="site-footer mt-5">
+    <div class="container text-center">
+        <p class="mb-1 text-muted small">
+            <i class="bi bi-people-fill me-1"></i>由社群共同維護・完全免費・無廣告
+        </p>
+        <p class="text-muted" style="font-size:0.75rem;">
+            本網站資訊由使用者自行回報，僅供參考。電話標記結果不代表最終認定，請自行判斷。
+        </p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+@model TopReportedViewModel
+@{
+    ViewData["Title"] = "熱門通報號碼";
+}
+
+<div class="container py-4">
+    <h4 class="section-title">熱門通報號碼</h4>
+    <p class="text-muted mb-4">以下為被回報次數最多的電話號碼，依回報數排序。</p>
+
+    @if (Model.PhoneNumbers.Count == 0)
+    {
+        <div class="card p-5 text-center text-muted">
+            <i class="bi bi-inbox display-5 d-block mb-3"></i>
+            目前尚無任何回報資料。
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 phone-table">
+                    <thead>
+                        <tr>
+                            <th width="50">#</th>
+                            <th>電話號碼</th>
+                            <th>類型</th>
+                            <th class="text-center">總回報</th>
+                            <th class="text-center">詐騙</th>
+                            <th class="text-center">騷擾</th>
+                            <th class="text-center">行銷</th>
+                            <th>最近回報</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{int rank = 1;}
+                        @foreach (var p in Model.PhoneNumbers)
+                        {
+                            <tr>
+                                <td class="text-muted">@(rank++)</td>
+                                <td>
+                                    <a href="/Phone/Result?phone=@p.Phone">@p.DisplayPhone</a>
+                                </td>
+                                <td>
+                                    <span class="risk-badge @p.RiskBadgeClass" style="font-size:.8rem;padding:.2rem .6rem;">
+                                        <i class="bi @p.RiskIcon"></i> @p.RiskLabel
+                                    </span>
+                                </td>
+                                <td class="text-center fw-bold">@p.ReportCount</td>
+                                <td class="text-center text-danger">@(p.ScamCount > 0 ? p.ScamCount.ToString() : "-")</td>
+                                <td class="text-center" style="color:var(--harass)">@(p.HarassCount > 0 ? p.HarassCount.ToString() : "-")</td>
+                                <td class="text-center" style="color:var(--marketing)">@(p.MarketingCount > 0 ? p.MarketingCount.ToString() : "-")</td>
+                                <td class="text-muted small">
+                                    @(p.LastReportedAt?.ToString("yyyy/MM/dd") ?? "-")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

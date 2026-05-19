@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "管理員登入";
+    Layout = "_Layout";
+}
+
+<div class="container py-5" style="max-width:400px;">
+    <div class="card p-4 shadow-sm">
+        <div class="text-center mb-4">
+            <i class="bi bi-shield-lock-fill text-primary" style="font-size:2.5rem;"></i>
+            <h4 class="mt-2 fw-bold">管理員登入</h4>
+            <p class="text-muted small">資料匯入功能限管理員使用</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger py-2 small">
+                <i class="bi bi-x-circle-fill me-1"></i>@ViewBag.Error
+            </div>
+        }
+
+        <form asp-action="Login" asp-controller="Admin" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label fw-semibold">管理員密碼</label>
+                <input type="password" name="password" class="form-control form-control-lg"
+                       placeholder="請輸入密碼" autofocus required />
+            </div>
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-box-arrow-in-right me-1"></i>登入
+            </button>
+        </form>
+    </div>
+</div>

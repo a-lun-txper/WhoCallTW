@@ -1,0 +1,109 @@
+@{
+    ViewData["Title"] = "匯入資料";
+}
+
+<div class="container py-4" style="max-width:680px;">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="section-title mb-0">匯入電話號碼資料集</h4>
+        <a href="/Admin/Logout" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-box-arrow-right me-1"></i>登出
+        </a>
+    </div>
+
+    @if (TempData["ImportSuccess"] != null)
+    {
+        <div class="alert alert-success"><i class="bi bi-check-circle-fill me-2"></i>@TempData["ImportSuccess"]</div>
+    }
+    @if (TempData["ImportError"] != null)
+    {
+        <div class="alert alert-danger"><i class="bi bi-x-circle-fill me-2"></i>@TempData["ImportError"]</div>
+    }
+
+    <!-- CSV 格式說明 -->
+    <div class="card p-4 mb-4">
+        <h6 class="fw-bold mb-2"><i class="bi bi-file-earmark-text me-1"></i>CSV 格式規範</h6>
+        <p class="small text-muted mb-2">第一列為標題，必要欄位為 <code>phone</code>，其餘可選：</p>
+        <pre class="bg-light rounded p-3 small mb-2">phone,type,description
+0912345678,scam,假冒銀行客服
+0800123456,marketing,保險推銷
+0933987654,harass,重複騷擾</pre>
+        <div class="small text-muted">
+            <strong>type 可用值：</strong>
+            <span class="badge-scam risk-badge" style="font-size:.75rem;padding:.1rem .5rem;">scam</span> 詐騙 &nbsp;
+            <span class="badge-harass risk-badge" style="font-size:.75rem;padding:.1rem .5rem;">harass</span> 騷擾 &nbsp;
+            <span class="badge-marketing risk-badge" style="font-size:.75rem;padding:.1rem .5rem;">marketing</span> 行銷 &nbsp;
+            <span class="badge-safe risk-badge" style="font-size:.75rem;padding:.1rem .5rem;">safe</span> 安全
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- 上傳 CSV -->
+        <div class="col-12">
+            <div class="card p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-upload me-1"></i>上傳 CSV 檔案</h6>
+                <form asp-action="ImportFile" asp-controller="Admin" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <input type="file" name="file" accept=".csv" class="form-control" required />
+                        <div class="form-text">最大 10 MB，UTF-8 編碼</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-upload me-1"></i>開始匯入
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 從 URL 匯入 -->
+        <div class="col-12">
+            <div class="card p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-link-45deg me-1"></i>從遠端 URL 匯入</h6>
+                <p class="small text-muted mb-3">支援 GitHub Raw、Kaggle 或任何直接連結到 CSV 的公開 URL。</p>
+                <form asp-action="ImportUrl" asp-controller="Admin" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <input type="url" name="url" class="form-control"
+                               placeholder="https://raw.githubusercontent.com/..."
+                               required />
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-cloud-download me-1"></i>下載並匯入
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 已知可用資料來源 -->
+    <div class="card p-4 mt-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-database me-1"></i>已知資料來源說明</h6>
+        <table class="table table-sm small mb-0">
+            <thead class="table-light">
+                <tr><th>來源</th><th>狀態</th><th>說明</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>165 政府開放資料</td>
+                    <td><span class="badge bg-danger">已下架</span></td>
+                    <td>2024/11 配合新法下架電話資料集</td>
+                </tr>
+                <tr>
+                    <td>內建樣本資料</td>
+                    <td><span class="badge bg-success">已匯入</span></td>
+                    <td>25 筆常見詐騙/行銷號碼範本</td>
+                </tr>
+                <tr>
+                    <td>社群回報</td>
+                    <td><span class="badge bg-primary">進行中</span></td>
+                    <td>使用者透過本站回報持續累積</td>
+                </tr>
+                <tr>
+                    <td>自訂 CSV</td>
+                    <td><span class="badge bg-secondary">手動</span></td>
+                    <td>使用上方表單上傳任意格式 CSV</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
