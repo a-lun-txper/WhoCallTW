@@ -72,7 +72,7 @@ public class PhoneController : Controller
             return RedirectToAction("Result", new { phone = normalized });
         }
 
-        await _repo.AddReportAsync(normalized, model.ReportType, model.Description, ipHash);
+        await _repo.AddReportAsync(normalized, model.ReportType, model.Description, ipHash, ip);
         TempData["Success"] = "感謝您的回報！您的資訊將幫助更多人避免詐騙。";
         return RedirectToAction("Result", new { phone = normalized });
     }

@@ -70,12 +70,12 @@ public class PhoneRepository
             r.IpHash == ipHash &&
             r.CreatedAt > DateTime.UtcNow.AddMinutes(-windowMinutes));
 
-    public async Task AddReportAsync(string phone, string reportType, string? description, string ipHash)
+    public async Task AddReportAsync(string phone, string reportType, string? description, string ipHash, string ip)
     {
         var p = await _db.PhoneNumbers.FirstOrDefaultAsync(x => x.Phone == phone);
         if (p == null)
         {
-            p = new PhoneNumber { Phone = phone };
+            p = new PhoneNumber { Phone = phone, Source = ip };
             _db.PhoneNumbers.Add(p);
             await _db.SaveChangesAsync();
         }
